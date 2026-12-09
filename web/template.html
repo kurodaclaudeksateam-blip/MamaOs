@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MamaOS</title>
+<meta name="claude:search" content="Página promocional de MamaOS, un launcher Android sencillo para personas mayores con una app de control familiar. Explica las dos APKs, muestra capturas reales y ofrece dos botones grandes de descarga directa. Estilo claro de vidrio esmerilado (glassmorphism) en verde azulado y amarillo.">
+<link rel="icon" href="{{logo}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  cálida, tranquila, para familias: pocas tonalidades y mucho aire
+   IDEA   la pantalla del propio teléfono de mamá: hora enorme, botones grandes, vidrio claro
+   PICTURE tres teléfonos reales en abanico flotando sobre manchas de color tras el vidrio
+   COLOUR blanco luminoso, verde azulado #0F766E dominante, amarillo #F59E0B de acento, cielo #38BDF8 de apoyo
+   TYPE   Nunito 900 para títulos (redonda y amable) + Nunito Sans
+   LAYOUT portada: título y descargas arriba, teléfonos debajo a todo lo ancho; móvil apilado */
+:root{color-scheme:light;--bg:#F6FBFA;--ink:#10201F;--soft:#4A5E5C;--teal:#0F766E;--teal2:#14B8A6;--sun:#F59E0B;--sun2:#FBBF24;--sky:#38BDF8;--glass:rgba(255,255,255,.62);--line:rgba(255,255,255,.9);--shadow:0 18px 50px -24px rgba(15,118,110,.45)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--teal)}
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(160deg,#E9FBF7 0%,#F8FCFF 45%,#FFF8E6 100%)}
+.bgfx i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+.bgfx i:nth-child(1){width:520px;height:520px;background:#5EEAD4;top:-140px;left:-120px}
+.bgfx i:nth-child(2){width:460px;height:460px;background:#FDE68A;bottom:-160px;right:-100px}
+.bgfx i:nth-child(3){width:340px;height:340px;background:#BAE6FD;top:30%;right:12%}
+.glass{background:var(--glass);border:1.5px solid var(--line);border-radius:28px;box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+nav{position:sticky;top:12px;z-index:5;margin:12px auto 0;max-width:1180px;padding:0 max(4vw,16px)}
+nav .glass{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 12px;border-radius:22px;flex-wrap:wrap}
+nav b{font:900 22px "Nunito",sans-serif;letter-spacing:-.02em}
+nav img{width:40px;height:40px}
+nav .links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav .links a{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:8px 12px;border-radius:12px}
+nav .links a:hover{background:rgba(255,255,255,.8)}
+header{padding:clamp(36px,6vw,80px) 0 0;text-align:center}
+.logo-big{width:clamp(96px,14vw,140px);margin:0 auto 8px;animation:float 6s ease-in-out infinite}
+h1{font:900 clamp(64px,13vw,150px)/.95 "Nunito",sans-serif;letter-spacing:-.045em;margin:0;background:linear-gradient(100deg,#0F766E 0%,#14B8A6 30%,#F59E0B 50%,#14B8A6 70%,#0F766E 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 6s linear infinite,rise 1s cubic-bezier(.2,.9,.3,1.2) both}
+.tag{font:800 clamp(22px,3.2vw,34px)/1.2 "Nunito",sans-serif;margin:14px auto 10px;max-width:760px;text-wrap:balance}
+.lead{color:var(--soft);max-width:640px;margin:0 auto;font-size:18px}
+.dls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:860px;margin:34px auto 0}
+.dl{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;text-align:left;text-decoration:none;color:#fff;padding:22px 26px;border-radius:26px;min-height:104px;border:1.5px solid rgba(255,255,255,.6);transition:transform .2s}
+.dl:hover{transform:translateY(-4px) scale(1.015)}
+.dl:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+.dl.a{background:linear-gradient(135deg,#0F766E,#14B8A6);animation:pulseT 2.6s ease-in-out infinite}
+.dl.b{background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#2A1A00;animation:pulseS 2.6s ease-in-out infinite 1.3s}
+.dl::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite}
+.dl.b::after{animation-delay:1.6s}
+.dl svg{flex:none;width:52px;height:52px;animation:bob 1.6s ease-in-out infinite}
+.dl strong{display:block;font:900 clamp(22px,2.6vw,28px)/1.1 "Nunito",sans-serif}
+.dl small{display:block;font-size:15px;opacity:.92;margin-top:4px}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+.stage{position:relative;height:clamp(420px,52vw,640px);margin:30px auto 0;max-width:980px}
+.phone{position:absolute;bottom:0;width:clamp(170px,23vw,270px);aspect-ratio:9/20;border-radius:34px;padding:9px;background:linear-gradient(160deg,#fff,#dfeeed);box-shadow:0 30px 60px -28px rgba(16,32,31,.55),inset 0 0 0 1.5px #fff}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:26px}
+.p1{left:50%;transform:translateX(-50%);z-index:3;bottom:30px}
+.p2{left:calc(50% - clamp(150px,22vw,300px));transform:translateX(-50%) rotate(-9deg);z-index:2}
+.p3{left:calc(50% + clamp(150px,22vw,300px));transform:translateX(-50%) rotate(9deg);z-index:2}
+section{padding:clamp(56px,7vw,100px) 0 0}
+h2{font:900 clamp(32px,4.6vw,50px)/1.05 "Nunito",sans-serif;letter-spacing:-.025em;margin:0 0 10px;text-wrap:balance}
+.sub{color:var(--soft);max-width:680px;margin:0 0 28px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.apk{padding:28px}
+.apk h3{font:900 28px/1.1 "Nunito",sans-serif;margin:10px 0 6px}
+.badge{display:inline-block;font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;background:#CCFBF1;color:#0F766E}
+.badge.y{background:#FEF3C7;color:#92400E}
+.apk ul{padding:0;margin:16px 0 0;list-style:none;display:grid;gap:10px}
+.apk li{display:flex;gap:10px;align-items:flex-start}
+.apk li::before{content:"";flex:none;width:22px;height:22px;margin-top:3px;border-radius:8px;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.apk.t li::before{background-color:var(--sun)}
+.apk li.no{color:var(--soft)}
+.apk li.no::before{background:#E2E8E7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7L7 17' fill='none' stroke='%234A5E5C' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.apk .mini{margin-top:18px;font-size:14px;color:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:26px}
+.step{padding:20px}
+.step b{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff;font:900 20px "Nunito",sans-serif;margin-bottom:10px}
+.step h4{margin:0 0 4px;font:800 19px/1.2 "Nunito",sans-serif}
+.step p{margin:0;font-size:15px;color:var(--soft)}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(20px,3vw,36px);margin-bottom:22px}
+.feat.r{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.feat.r .shots{order:-1}
+.feat h3{font:900 clamp(26px,3vw,34px)/1.1 "Nunito",sans-serif;margin:0 0 10px}
+.feat p{margin:0 0 12px;color:var(--soft)}
+.feat ul{margin:0;padding-left:20px}
+.feat li{margin-bottom:6px}
+.shots{display:flex;gap:14px;justify-content:center}
+.shot{flex:1 1 0;max-width:230px;border-radius:24px;padding:7px;background:#fff;box-shadow:0 20px 40px -24px rgba(16,32,31,.5)}
+.shot img{border-radius:18px;width:100%;aspect-ratio:9/20;object-fit:cover;object-position:top}
+.shot figcaption{font-size:14px;font-weight:700;text-align:center;padding:8px 4px 4px}
+.styles{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px}
+.styles .shot{flex:0 0 clamp(200px,24vw,250px);max-width:none;scroll-snap-align:start}
+.sec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sec .glass{padding:22px}
+.sec h4{margin:0 0 6px;font:800 20px "Nunito",sans-serif}
+.sec p{margin:0;color:var(--soft);font-size:15px}
+.ico{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;margin-bottom:12px;background:linear-gradient(135deg,#CCFBF1,#FEF3C7)}
+.ico svg{width:26px;height:26px;stroke:var(--teal);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.install{padding:clamp(22px,3vw,34px)}
+.install ol{margin:0;padding-left:22px;display:grid;gap:8px}
+code{background:rgba(15,118,110,.09);padding:2px 7px;border-radius:7px;font-size:14px;overflow-wrap:anywhere}
+.final{text-align:center;padding:clamp(36px,5vw,60px) clamp(18px,4vw,48px)}
+footer{padding:50px 0 40px;text-align:center;color:var(--soft);font-size:14px}
+footer img{width:44px;margin:0 auto 8px}
+@keyframes shimmer{to{background-position:-220% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.9)}}
+@keyframes float{50%{transform:translateY(-10px) rotate(-3deg)}}
+@keyframes bob{50%{transform:translateY(5px)}}
+@keyframes shine{0%,40%{left:-60%}80%,100%{left:130%}}
+@keyframes pulseT{50%{box-shadow:0 0 0 10px rgba(20,184,166,.18),0 24px 44px -18px rgba(15,118,110,.7)}}
+@keyframes pulseS{50%{box-shadow:0 0 0 10px rgba(251,191,36,.25),0 24px 44px -18px rgba(245,158,11,.7)}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.sec{grid-template-columns:minmax(0,1fr)}.feat,.feat.r{grid-template-columns:minmax(0,1fr)}.feat.r .shots{order:0}}
+@media(max-width:640px){.dls,.two{grid-template-columns:minmax(0,1fr)}nav .links{display:none}.stage{height:420px}.phone{width:160px}.p2{left:calc(50% - 105px)}.p3{left:calc(50% + 105px)}.steps{grid-template-columns:minmax(0,1fr)}.shots{flex-wrap:wrap}.shot{flex-basis:44%}}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<nav><div class="glass">
+  <img src="{{logo}}" alt=""><b>MamaOS</b>
+  <div class="links"><a href="#apks">Las 2 APKs</a><a href="#como">Cómo funciona</a><a href="#optimizar">Optimizar</a><a href="#seguridad">Seguridad</a><a href="#instalar">Instalar</a></div>
+</div></nav>
+
+<header class="wrap">
+  <img class="logo-big" src="{{logo}}" alt="Logo de MamaOS: corazón con reloj sobre vidrio">
+  <h1>MamaOS</h1>
+  <p class="tag">El teléfono más fácil para mamá. La tranquilidad para toda la familia.</p>
+  <p class="lead">Hora y fecha gigantes, botones enormes y alto contraste para ella. Ubicación, alertas y mensajes de voz cifrados para ti.</p>
+  <div class="dls">
+    <a class="dl a" href="{{apk_full}}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+      <span><strong>Descargar MamaOS</strong><small>Completa: launcher + Control familiar · 17 MB</small></span>
+    </a>
+    <a class="dl b" href="{{apk_test}}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+      <span><strong>Descargar MamaOS Test</strong><small>Solo launcher, sin Control ni internet · 17 MB</small></span>
+    </a>
+  </div>
+  <p class="note">Versión 0.1.0 · Android 8 o superior · descarga directa del archivo .apk</p>
+  <div class="stage" aria-label="Capturas reales del launcher">
+    <div class="phone p2"><img src="{{img:test-oscuro}}" alt="Estilo oscuro con letras amarillas"></div>
+    <div class="phone p1"><img src="{{img:test-colores}}" alt="Estilo de botones de colores"></div>
+    <div class="phone p3"><img src="{{img:test-un_boton}}" alt="Estilo de un solo botón"></div>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="apks">
+  <h2>Dos APKs, elige la que necesitas</h2>
+  <p class="sub">Las dos traen el mismo launcher sencillo. La completa además conecta el teléfono de mamá con el de la familia.</p>
+  <div class="two">
+    <div class="apk glass">
+      <span class="badge">Recomendada</span>
+      <h3>MamaOS</h3>
+      <p>Una sola APK para los dos teléfonos: al abrirla eliges <b>Teléfono de Mamá</b> o <b>Control MamaOS</b>.</p>
+      <ul>
+        <li>Launcher con 4 estilos de alto contraste</li>
+        <li>Ubicación y batería compartidas con la familia</li>
+        <li>Aviso si se descarga, se apaga o pierde señal</li>
+        <li>Mensajes de voz que se abren a pantalla completa</li>
+        <li>No se instalan apps sin aprobación de Control</li>
+        <li>Optimizador opcional con Shizuku</li>
+      </ul>
+      <p class="mini">Paquete <code>com.mamaos</code> · usa internet (WiFi o datos)</p>
+    </div>
+    <div class="apk glass t">
+      <span class="badge y">Para probar</span>
+      <h3>MamaOS Test</h3>
+      <p>El launcher solo, sin emparejar nada. Ideal para probar o para quien no necesita Control.</p>
+      <ul>
+        <li>Launcher con 4 estilos de alto contraste</li>
+        <li>Contactos grandes y botón S.O.S. que llama al primero</li>
+        <li>Optimizador opcional con Shizuku, sin PC</li>
+        <li>Se instala junto a la completa sin chocar</li>
+        <li class="no">Sin Control, sin ubicación, sin red</li>
+      </ul>
+      <p class="mini">Paquete <code>com.mamaos.test</code> · funciona sin internet</p>
+    </div>
+  </div>
+</section>
+
+<section id="como">
+  <h2>Cómo funciona MamaOS completa</h2>
+  <p class="sub">Cuatro pasos y listo. Todo lo que viaja entre los dos teléfonos va cifrado.</p>
+  <div class="steps">
+    <div class="step glass"><b>1</b><h4>Instala en ambos</h4><p>La misma APK en el teléfono de mamá y en el tuyo.</p></div>
+    <div class="step glass"><b>2</b><h4>Elige el rol</h4><p>“Teléfono de Mamá” en el suyo, “Control MamaOS” en el tuyo.</p></div>
+    <div class="step glass"><b>3</b><h4>Escanea el QR</h4><p>Control muestra un QR con la clave; el teléfono de mamá lo escanea.</p></div>
+    <div class="step glass"><b>4</b><h4>Listo</h4><p>Ella ve su pantalla fácil; tú recibes estado y alertas.</p></div>
+  </div>
+
+  <div class="feat glass">
+    <div>
+      <h3>Elige quién usa el teléfono</h3>
+      <p>La primera pantalla pregunta cómo se usará. Así una sola descarga sirve para toda la familia.</p>
+      <ul><li><b>Teléfono de Mamá:</b> launcher, protección y optimizador.</li><li><b>Control MamaOS:</b> ubicación, alertas, voz y permisos.</li></ul>
+    </div>
+    <div class="shots"><figure class="shot"><img src="{{img:full-rol}}" alt="Pantalla de elegir rol"><figcaption>Elegir rol</figcaption></figure></div>
+  </div>
+
+  <div class="feat glass r">
+    <div>
+      <h3>El panel de Control</h3>
+      <p>Desde tu teléfono ves si está en línea, su batería, el modelo y dónde está, con un botón para abrir el mapa.</p>
+      <ul><li>Alerta con batería baja (15 %) y si el teléfono se apaga.</li><li>Aviso si pasan 15 min sin señal: puede estar en modo descarga.</li><li>Aprueba o rechaza instalaciones por 15 minutos.</li><li>Cambia su estilo de pantalla a distancia.</li></ul>
+    </div>
+    <div class="shots">
+      <figure class="shot"><img src="{{img:full-panel}}" alt="Panel de Control con estado"><figcaption>Estado y ubicación</figcaption></figure>
+      <figure class="shot"><img src="{{img:full-panel3}}" alt="Historial de alertas"><figcaption>Historial de alertas</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="feat glass">
+    <div>
+      <h3>Mensajes de voz que no se pierden</h3>
+      <p>Grabas un audio desde Control y en el teléfono de mamá se enciende la pantalla con un botón gigante <b>ESCUCHAR</b>, aunque esté bloqueado. Funciona con WiFi o datos.</p>
+      <p>Cuando lo escucha, te llega la confirmación “Escuchó tu mensaje de voz”.</p>
+    </div>
+    <div class="shots">
+      <figure class="shot"><img src="{{img:full-panel2}}" alt="Botón grabar mensaje"><figcaption>Grabas en Control</figcaption></figure>
+      <figure class="shot"><img src="{{img:full-voz}}" alt="Mensaje de voz a pantalla completa"><figcaption>Ella lo escucha</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="estilos">
+  <h2>Cuatro estilos, letras enormes</h2>
+  <p class="sub">Hora de 96 puntos, fecha en palabras y batería siempre visibles. Elige el que mejor se vea para sus ojos.</p>
+  <div class="styles" id="styles">
+    <figure class="shot"><img src="{{img:test-colores}}" alt="Botones de colores"><figcaption>Botones de colores</figcaption></figure>
+    <figure class="shot"><img src="{{img:test-claro}}" alt="Claro y limpio"><figcaption>Claro y limpio</figcaption></figure>
+    <figure class="shot"><img src="{{img:test-oscuro}}" alt="Oscuro con letras amarillas"><figcaption>Oscuro, letras amarillas</figcaption></figure>
+    <figure class="shot"><img src="{{img:test-un_boton}}" alt="Un solo botón"><figcaption>Un solo botón (elige la app)</figcaption></figure>
+    <figure class="shot"><img src="{{img:test-apps}}" alt="Todas las apps en grande"><figcaption>Todas las apps, en grande</figcaption></figure>
+  </div>
+</section>
+
+<section id="optimizar">
+  <div class="feat glass r">
+    <div>
+      <h3>Optimizador opcional, sin PC</h3>
+      <p>MamaOS funciona igual sin él. Si quieres que el teléfono vaya más rápido y se lea mejor, usa <b>Shizuku</b> desde el propio teléfono con depuración inalámbrica. La app te guía paso a paso.</p>
+      <ul><li>Quita animaciones y hace la letra más grande y en negrita.</li><li>Pantalla encendida más tiempo y toque más tolerante.</li><li>Desactiva apps de relleno y limpia caché.</li><li>Pone MamaOS como pantalla de inicio.</li><li>Todo tiene botón <b>Deshacer</b>.</li></ul>
+    </div>
+    <div class="shots">
+      <figure class="shot"><img src="{{img:test-ajustes}}" alt="Ajustes de MamaOS"><figcaption>Ajustes</figcaption></figure>
+      <figure class="shot"><img src="{{img:test-optimizar}}" alt="Sección del optimizador"><figcaption>Optimizar (opcional)</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="seguridad">
+  <h2>Privado por diseño</h2>
+  <p class="sub">Ni el servidor puede leer la ubicación, los audios ni las alertas: solo los dos teléfonos emparejados.</p>
+  <div class="sec">
+    <div class="glass"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><h4>AES-256-GCM</h4><p>Cada mensaje se cifra en el teléfono antes de salir.</p></div>
+    <div class="glass"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 17v4h-3"/></svg></div><h4>Clave solo en el QR</h4><p>La clave nunca pasa por internet y queda guardada en el Keystore de Android.</p></div>
+    <div class="glass"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h4>Sin instalaciones sorpresa</h4><p>Nada se instala sin que Control lo apruebe.</p></div>
+  </div>
+</section>
+
+<section id="instalar">
+  <div class="install glass">
+    <h2>Instalar en 1 minuto</h2>
+    <ol>
+      <li>Toca uno de los botones de descarga desde el teléfono Android.</li>
+      <li>Abre el archivo <code>.apk</code> y permite “Instalar apps desconocidas” si lo pide.</li>
+      <li>Abre MamaOS y sigue los ajustes: permisos, contactos y estilo.</li>
+      <li>Para el bloqueo total de instalaciones (solo completa), activa una vez el modo administrador: <code>adb shell dpm set-device-owner com.mamaos/.senior.MamaDeviceAdmin</code></li>
+    </ol>
+  </div>
+  <div class="final glass" style="margin-top:22px">
+    <h2>Dale a mamá un teléfono que entienda</h2>
+    <div class="dls">
+      <a class="dl a" href="{{apk_full}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span><strong>MamaOS</strong><small>Completa · 17 MB</small></span></a>
+      <a class="dl b" href="{{apk_test}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span><strong>MamaOS Test</strong><small>Solo launcher · 17 MB</small></span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <img src="{{logo}}" alt="">
+  <div>MamaOS 0.1.0 · Código en <a href="https://github.com/kurodaclaudeksateam-blip/MamaOs">GitHub</a></div>
+  <div>Las capturas son reales; los nombres y datos del panel son de ejemplo.</div>
+</footer>
+</body>
+</html>

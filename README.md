@@ -1,5 +1,17 @@
 # MamaOS
 
+<p align="center"><img src="web/logo-512.png" width="140" alt="Logo MamaOS"></p>
+
+## Descargas directas
+
+| APK | Enlace |
+|---|---|
+| **MamaOS** (completa) | [MamaOS-0.1.0.apk](https://hzczkctotjlqengreyko.supabase.co/storage/v1/object/public/mamaos/apk/MamaOS-0.1.0.apk) |
+| **MamaOS Test** (solo launcher) | [MamaOS-Test-0.1.0.apk](https://hzczkctotjlqengreyko.supabase.co/storage/v1/object/public/mamaos/apk/MamaOS-Test-0.1.0.apk) |
+
+Página promocional: [web/index.html](web/index.html) (con capturas reales en [web/img](web/img)).
+
+
 Una sola APK de Android con **dos roles** que se eligen al abrirla por primera vez:
 
 | Rol | Para quién | Qué hace |

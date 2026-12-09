@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = Prefs(this)
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme()) {
+            MaterialTheme(colorScheme = MamaColors) {
                 Surface(Modifier.fillMaxSize()) { Root(prefs) }
             }
         }
@@ -44,6 +44,20 @@ class MainActivity : ComponentActivity() {
         Services.start(this) // el launcher es visible tras reiniciar: asegura que el servicio corra
     }
 }
+
+/** Paleta de marca: verde azulado + amarillo cálido, clara y sin morados. */
+private val MamaColors = lightColorScheme(
+    primary = Color(0xFF0F766E), onPrimary = Color.White,
+    primaryContainer = Color(0xFFCCFBF1), onPrimaryContainer = Color(0xFF042F2E),
+    secondary = Color(0xFFF59E0B), onSecondary = Color(0xFF1F1300),
+    secondaryContainer = Color(0xFFFFF3C4), onSecondaryContainer = Color(0xFF3A2A00),
+    tertiary = Color(0xFF0284C7), onTertiary = Color.White,
+    background = Color(0xFFF7FAFA), onBackground = Color(0xFF10201F),
+    surface = Color(0xFFF7FAFA), onSurface = Color(0xFF10201F),
+    surfaceVariant = Color(0xFFE3EEED), onSurfaceVariant = Color(0xFF3F4F4E),
+    surfaceContainerLow = Color(0xFFFFFFFF), surfaceContainer = Color(0xFFF0F6F5),
+    outline = Color(0xFF8AA3A1),
+)
 
 private enum class Screen { MAIN, SETTINGS }
 
