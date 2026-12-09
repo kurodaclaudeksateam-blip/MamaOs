@@ -51,6 +51,10 @@ h1{font:900 clamp(64px,13vw,150px)/.95 "Nunito",sans-serif;letter-spacing:-.045e
 .dl svg{flex:none;width:52px;height:52px;animation:bob 1.6s ease-in-out infinite}
 .dl strong{display:block;font:900 clamp(22px,2.6vw,28px)/1.1 "Nunito",sans-serif}
 .dl small{display:block;font-size:15px;opacity:.92;margin-top:4px}
+.cnt{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 10px;border-radius:999px;font:800 14px "Nunito",sans-serif;font-style:normal;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.5);font-variant-numeric:tabular-nums}
+.cnt[hidden]{display:none}
+.cnt.bump{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.18)}}
 .note{font-size:14px;color:var(--soft);margin-top:14px}
 .stage{position:relative;height:clamp(420px,52vw,640px);margin:30px auto 0;max-width:980px}
 .phone{position:absolute;bottom:0;width:clamp(170px,23vw,270px);aspect-ratio:9/20;border-radius:34px;padding:9px;background:linear-gradient(160deg,#fff,#dfeeed);box-shadow:0 30px 60px -28px rgba(16,32,31,.55),inset 0 0 0 1.5px #fff}
@@ -129,13 +133,13 @@ footer img{width:44px;margin:0 auto 8px}
   <p class="tag">El teléfono más fácil para mamá. La tranquilidad para toda la familia.</p>
   <p class="lead">Hora y fecha gigantes, botones enormes y alto contraste para ella. Ubicación, alertas y mensajes de voz cifrados para ti.</p>
   <div class="dls">
-    <a class="dl a" href="{{apk_full}}">
+    <a class="dl a" data-apk="full" href="{{apk_full}}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-      <span><strong>Descargar MamaOS</strong><small>Completa: launcher + Control familiar · 17 MB</small></span>
+      <span><strong>Descargar MamaOS</strong><small>Completa: launcher + Control familiar · 17 MB</small><em class="cnt" hidden></em></span>
     </a>
-    <a class="dl b" href="{{apk_test}}">
+    <a class="dl b" data-apk="test" href="{{apk_test}}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-      <span><strong>Descargar MamaOS Test</strong><small>Solo launcher, sin Control ni internet · 17 MB</small></span>
+      <span><strong>Descargar MamaOS Test</strong><small>Solo launcher, sin Control ni internet · 17 MB</small><em class="cnt" hidden></em></span>
     </a>
   </div>
   <p class="note">Versión 0.1.0 · Android 8 o superior · descarga directa del archivo .apk</p>
@@ -274,8 +278,8 @@ footer img{width:44px;margin:0 auto 8px}
   <div class="final glass" style="margin-top:22px">
     <h2>Dale a mamá un teléfono que entienda</h2>
     <div class="dls">
-      <a class="dl a" href="{{apk_full}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span><strong>MamaOS</strong><small>Completa · 17 MB</small></span></a>
-      <a class="dl b" href="{{apk_test}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span><strong>MamaOS Test</strong><small>Solo launcher · 17 MB</small></span></a>
+      <a class="dl a" data-apk="full" href="{{apk_full}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span><strong>MamaOS</strong><small>Completa · 17 MB</small><em class="cnt" hidden></em></span></a>
+      <a class="dl b" data-apk="test" href="{{apk_test}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span><strong>MamaOS Test</strong><small>Solo launcher · 17 MB</small><em class="cnt" hidden></em></span></a>
     </div>
   </div>
 </section>
@@ -286,5 +290,30 @@ footer img{width:44px;margin:0 auto 8px}
   <div>MamaOS 0.1.0 · Código en <a href="https://github.com/kurodaclaudeksateam-blip/MamaOs">GitHub</a></div>
   <div>Las capturas son reales; los nombres y datos del panel son de ejemplo.</div>
 </footer>
+<script>
+{
+  const API = "{{relay_url}}/rest/v1/rpc/", KEY = "{{pub_key}}";
+  const H = {apikey: KEY, "Content-Type": "application/json"};
+  const fmt = n => new Intl.NumberFormat("es").format(n) + (n === 1 ? " descarga" : " descargas");
+  const show = (apk, n) => {
+    if (typeof n !== "number") return;
+    for (const a of document.querySelectorAll('a[data-apk="' + apk + '"] .cnt')) {
+      a.textContent = fmt(n); a.hidden = false;
+      a.classList.remove("bump"); void a.offsetWidth; a.classList.add("bump");
+    }
+  };
+  fetch(API + "mamaos_download_counts", {method: "POST", headers: H, body: "{}"})
+    .then(r => r.ok ? r.json() : [])
+    .then(rows => rows.forEach(r => show(r.apk, Number(r.total))))
+    .catch(() => {});
+  for (const a of document.querySelectorAll("a[data-apk]")) {
+    a.addEventListener("click", () => {
+      fetch(API + "mamaos_download_hit", {method: "POST", headers: H, keepalive: true,
+        body: JSON.stringify({p_apk: a.dataset.apk})})
+        .then(r => r.ok ? r.json() : null).then(n => show(a.dataset.apk, Number(n))).catch(() => {});
+    });
+  }
+}
+</script>
 </body>
 </html>

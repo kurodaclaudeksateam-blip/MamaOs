@@ -26,3 +26,27 @@ create policy mamaos_mailbox_delete on public.mamaos_mailbox for delete to anon 
 
 -- Limpieza opcional: borrar mensajes de más de 7 días (requiere extensión pg_cron).
 -- select cron.schedule('mamaos-clean', '0 4 * * *', $$delete from public.mamaos_mailbox where created_at < now() - interval '7 days'$$);
+
+-- Contador de descargas de la página (web/index.html)
+create table if not exists public.mamaos_downloads (
+  apk text primary key check (apk in ('full','test')),
+  total bigint not null default 0,
+  updated_at timestamptz not null default now()
+);
+insert into public.mamaos_downloads (apk) values ('full'),('test') on conflict do nothing;
+alter table public.mamaos_downloads enable row level security;
+create or replace function public.mamaos_download_hit(p_apk text)
+returns bigint language plpgsql security definer set search_path = '' as $$
+declare n bigint;
+begin
+  update public.mamaos_downloads set total = total + 1, updated_at = now() where apk = p_apk returning total into n;
+  return n;
+end $$;
+create or replace function public.mamaos_download_counts()
+returns table(apk text, total bigint) language sql stable security definer set search_path = '' as $$
+  select d.apk, d.total from public.mamaos_downloads d
+$$;
+revoke all on function public.mamaos_download_hit(text) from public;
+revoke all on function public.mamaos_download_counts() from public;
+grant execute on function public.mamaos_download_hit(text) to anon, authenticated;
+grant execute on function public.mamaos_download_counts() to anon, authenticated;
