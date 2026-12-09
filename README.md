@@ -70,15 +70,17 @@ Después, en MamaOS → Ajustes → **"Aplicar optimizaciones ahora"** (la app g
 
 ## Servidor (relay cifrado)
 
-1. Crea un proyecto gratis en [supabase.com](https://supabase.com).
-2. En el *SQL Editor*, ejecuta [`docs/supabase.sql`](docs/supabase.sql).
-3. En `local.properties` (no se sube a git):
-   ```
-   sdk.dir=C:/Android/sdk
-   MAMAOS_RELAY_URL=https://TU-PROYECTO.supabase.co
-   MAMAOS_RELAY_KEY=tu_anon_public_key
-   ```
-4. Compila: `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`.
+MamaOS usa el proyecto Supabase **motivos-gk** compartiendo base con otra app, por eso todo lo suyo lleva el prefijo
+`mamaos_` (tabla `public.mamaos_mailbox` y función `public.mamaos_pair()`): no toca ninguna tabla existente.
+El esquema está en [`docs/supabase.sql`](docs/supabase.sql) (ya aplicado como migración `mamaos_mailbox`).
+
+Para compilar, crea `local.properties` (no se sube a git):
+```
+sdk.dir=C:/Android/sdk
+MAMAOS_RELAY_URL=https://hzczkctotjlqengreyko.supabase.co
+MAMAOS_RELAY_KEY=<anon key del proyecto: Supabase → Project Settings → API>
+```
+y compila: `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`.
 
 Instala **la misma APK** en ambos teléfonos y elige el rol en cada uno.
 

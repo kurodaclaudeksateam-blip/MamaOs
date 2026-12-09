@@ -46,7 +46,7 @@ class Relay(private val prefs: Prefs) {
         val box = CryptoBox.encrypt(prefs.sharedKey!!, msg.toString().toByteArray(), prefs.pairId)
         val body = JSONObject().put("pair_id", prefs.pairId).put("to_role", otherRole()).put("box", box)
         return runCatching {
-            http.newCall(req("mailbox").header("Prefer", "return=minimal").post(body.toString().toRequestBody(json)).build())
+            http.newCall(req("mamaos_mailbox").header("Prefer", "return=minimal").post(body.toString().toRequestBody(json)).build())
                 .execute().use { it.isSuccessful }
         }.getOrDefault(false)
     }
@@ -56,7 +56,7 @@ class Relay(private val prefs: Prefs) {
         if (!configured || !prefs.isPaired) return emptyList()
         val key = prefs.sharedKey ?: return emptyList()
         val pid = prefs.pairId
-        val q = "mailbox?select=id,box&pair_id=eq.$pid&to_role=eq.${myRole()}&id=gt.${prefs.lastInboxId}&order=id.asc&limit=50"
+        val q = "mamaos_mailbox?select=id,box&pair_id=eq.$pid&to_role=eq.${myRole()}&id=gt.${prefs.lastInboxId}&order=id.asc&limit=50"
         val rows = runCatching {
             http.newCall(req(q).get().build()).execute().use { r ->
                 if (!r.isSuccessful) return emptyList()
@@ -74,7 +74,7 @@ class Relay(private val prefs: Prefs) {
         if (maxId > prefs.lastInboxId) {
             prefs.lastInboxId = maxId
             runCatching {
-                http.newCall(req("mailbox?pair_id=eq.$pid&to_role=eq.${myRole()}&id=lte.$maxId").delete().build())
+                http.newCall(req("mamaos_mailbox?pair_id=eq.$pid&to_role=eq.${myRole()}&id=lte.$maxId").delete().build())
                     .execute().close()
             }
         }
