@@ -116,7 +116,12 @@ private fun TilesGrid(p: Palette, style: LauncherStyle, prefs: Prefs, modifier: 
         add(Tile("CÁMARA", Icons.Filled.PhotoCamera, AppLauncher::camera))
         add(Tile("FOTOS", Icons.Filled.Photo, AppLauncher::gallery))
         add(Tile("S.O.S.", Icons.Filled.NotificationsActive, {
-            it.startService(Intent(it, GuardianService::class.java).setAction(GuardianService.ACTION_SOS))
+            if (com.mamaos.BuildConfig.STANDALONE) {
+                // Versión test: sin Control, el SOS llama directo al primer contacto (o abre el marcador)
+                prefs.favorites.firstOrNull()?.let { f -> AppLauncher.call(it, f.phone) } ?: AppLauncher.phone(it)
+            } else {
+                it.startService(Intent(it, GuardianService::class.java).setAction(GuardianService.ACTION_SOS))
+            }
         }, danger = true))
     }
     val favs = prefs.favorites
@@ -220,8 +225,7 @@ private fun AllApps(p: Palette, prefs: Prefs, onBack: () -> Unit) {
         Button(onClick = onBack, modifier = Modifier.fillMaxWidth().height(72.dp), shape = RoundedCornerShape(18.dp)) {
             Text("⬅  VOLVER", fontSize = 28.sp, fontWeight = FontWeight.Bold)
         }
-        Spacer(Modifier.height(10.dp))
-        Button(
+        if (!com.mamaos.BuildConfig.STANDALONE) Button(
             onClick = {
                 ctx.startService(Intent(ctx, GuardianService::class.java).setAction(GuardianService.ACTION_INSTALL_REQUEST))
                 android.widget.Toast.makeText(ctx, "Se pidió permiso a ${prefs.caregiverName}", android.widget.Toast.LENGTH_LONG).show()

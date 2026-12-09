@@ -11,6 +11,7 @@ import com.mamaos.senior.GuardianService
 object Services {
     /** Arranca el servicio correspondiente al rol elegido. */
     fun start(ctx: Context) {
+        if (com.mamaos.BuildConfig.STANDALONE) return // versión test: sin servicios de red
         val prefs = Prefs(ctx)
         // Detiene el servicio del otro rol (por si se cambió de rol)
         if (prefs.role != Role.SENIOR) ctx.stopService(Intent(ctx, GuardianService::class.java))

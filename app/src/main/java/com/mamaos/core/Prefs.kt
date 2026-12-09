@@ -35,6 +35,11 @@ class Prefs(ctx: Context) {
 
     val isPaired get() = pairId.isNotEmpty() && sharedKey != null
 
+    /** Versión test (sin Control): el asistente inicial ya se completó. */
+    var setupDone: Boolean
+        get() = sp.getBoolean("setup_done", false)
+        set(v) = sp.edit().putBoolean("setup_done", v).apply()
+
     var lastInboxId: Long
         get() = sp.getLong("last_inbox_id", 0)
         set(v) = sp.edit().putLong("last_inbox_id", v).apply()

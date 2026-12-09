@@ -50,20 +50,29 @@ private enum class Screen { MAIN, SETTINGS }
 @Composable
 private fun Root(prefs: Prefs) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    // Versión test: siempre es el teléfono de Mamá y no necesita emparejarse con Control.
+    if (BuildConfig.STANDALONE && prefs.role != Role.SENIOR) {
+        prefs.role = Role.SENIOR
+        Services.setHomeEnabled(ctx, true)
+    }
+    fun ready() = if (BuildConfig.STANDALONE) prefs.setupDone else prefs.isPaired
     var role by remember { mutableStateOf(prefs.role) }
-    var paired by remember { mutableStateOf(prefs.isPaired) }
+    var paired by remember { mutableStateOf(ready()) }
     var screen by remember { mutableStateOf(Screen.MAIN) }
     val resetRole = { prefs.role = Role.NONE; role = Role.NONE; screen = Screen.MAIN; Services.start(ctx) }
 
     when (role) {
         Role.NONE -> RoleSelect { r ->
-            prefs.role = r; role = r; paired = prefs.isPaired
+            prefs.role = r; role = r; paired = ready()
             Services.setHomeEnabled(ctx, r == Role.SENIOR)
             Services.start(ctx)
         }
         Role.SENIOR ->
             if (!paired || screen == Screen.SETTINGS) SeniorSettingsScreen(prefs,
-                onDone = { paired = prefs.isPaired; screen = Screen.MAIN }, onResetRole = resetRole)
+                onDone = {
+                    if (BuildConfig.STANDALONE) prefs.setupDone = true
+                    paired = ready(); screen = Screen.MAIN
+                }, onResetRole = resetRole)
             else LauncherScreen(prefs, onOpenSettings = { screen = Screen.SETTINGS })
         Role.CONTROL ->
             if (!paired || screen == Screen.SETTINGS) ControlPairingScreen(prefs,

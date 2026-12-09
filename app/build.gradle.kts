@@ -23,8 +23,29 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
-        buildConfigField("String", "RELAY_URL", "\"${prop("MAMAOS_RELAY_URL")}\"")
-        buildConfigField("String", "RELAY_KEY", "\"${prop("MAMAOS_RELAY_KEY")}\"")
+    }
+
+    // Dos APKs desde el mismo código:
+    //  - full: teléfono de Mamá + Control MamaOS (relay cifrado).
+    //  - prueba ("MamaOS Test"): solo launcher + optimizador Shizuku, sin conexión con Control (se instala aparte).
+    flavorDimensions += "mode"
+    productFlavors {
+        create("full") {
+            dimension = "mode"
+            resValue("string", "app_name", "MamaOS")
+            buildConfigField("boolean", "STANDALONE", "false")
+            buildConfigField("String", "RELAY_URL", "\"${prop("MAMAOS_RELAY_URL")}\"")
+            buildConfigField("String", "RELAY_KEY", "\"${prop("MAMAOS_RELAY_KEY")}\"")
+        }
+        create("prueba") {
+            dimension = "mode"
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            resValue("string", "app_name", "MamaOS Test")
+            buildConfigField("boolean", "STANDALONE", "true")
+            buildConfigField("String", "RELAY_URL", "\"\"")
+            buildConfigField("String", "RELAY_KEY", "\"\"")
+        }
     }
 
     buildTypes {
@@ -58,4 +79,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    // Shizuku: ejecutar comandos con permisos de ADB desde el propio teléfono (sin PC)
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 }

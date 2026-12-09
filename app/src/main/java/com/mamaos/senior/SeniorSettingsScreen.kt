@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import com.mamaos.BuildConfig.STANDALONE
 import com.mamaos.core.Favorite
 import com.mamaos.core.LauncherStyle
 import com.mamaos.core.Pairing
@@ -44,7 +45,6 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
     var style by remember { mutableStateOf(prefs.style) }
     var pickApp by remember { mutableStateOf(false) }
     var singleLabel by remember { mutableStateOf(prefs.singleButtonLabel) }
-    var optimizeResult by remember { mutableStateOf<List<Optimizer.Step>?>(null) }
     var pin by remember { mutableStateOf(prefs.pin) }
     var favs by remember { mutableStateOf(prefs.favorites) }
     var msg by remember { mutableStateOf("") }
@@ -67,19 +67,19 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
         Text("Ajustes de MamaOS", fontSize = 30.sp, fontWeight = FontWeight.Black)
         if (msg.isNotEmpty()) Text(msg, fontSize = 18.sp)
 
-        Section("1. Permisos") {
-            BigButton("Conceder permisos (ubicación, llamadas, notificaciones)") {
-                val list = mutableListOf(
+        Section("Permisos") {
+            BigButton(if (STANDALONE) "Conceder permisos (llamadas, notificaciones)" else "Conceder permisos (ubicación, llamadas, notificaciones)") {
+                val list = if (STANDALONE) mutableListOf(Manifest.permission.CALL_PHONE) else mutableListOf(
                     Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION,
                     Manifest.permission.CALL_PHONE, Manifest.permission.CAMERA,
                 )
                 if (Build.VERSION.SDK_INT >= 33) list += Manifest.permission.POST_NOTIFICATIONS
                 perms.launch(list.toTypedArray())
             }
-            if (Build.VERSION.SDK_INT >= 29) BigButton("Ubicación: \"Permitir todo el tiempo\"") {
+            if (!STANDALONE && Build.VERSION.SDK_INT >= 29) BigButton("Ubicación: \"Permitir todo el tiempo\"") {
                 bgLocation.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
             }
-            if (Build.VERSION.SDK_INT >= 34) BigButton("Permitir mensajes de voz a pantalla completa") {
+            if (!STANDALONE && Build.VERSION.SDK_INT >= 34) BigButton("Permitir mensajes de voz a pantalla completa") {
                 ctx.startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}")))
             }
             BigButton("Quitar ahorro de batería para MamaOS") {
@@ -89,14 +89,14 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
             }
         }
 
-        Section("2. Emparejar con Control MamaOS") {
+        if (!STANDALONE) Section("Emparejar con Control MamaOS") {
             Text(if (paired) "Emparejado con: ${prefs.caregiverName}" else "Abre MamaOS en el teléfono del familiar, elige \"Control\" y escanea su QR.")
             BigButton(if (paired) "Volver a emparejar (escanear QR)" else "Escanear QR") {
                 scan.launch(ScanOptions().setPrompt("Escanea el QR de Control MamaOS").setBeepEnabled(false).setOrientationLocked(true))
             }
         }
 
-        Section("3. Pantalla de inicio") {
+        Section("Pantalla de inicio") {
             BigButton("Poner MamaOS como pantalla de inicio") {
                 Services.setHomeEnabled(ctx, true)
                 ctx.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
@@ -113,7 +113,7 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
             }
         }
 
-        Section("4. Contactos grandes en pantalla") {
+        Section("Contactos grandes en pantalla") {
             favs.forEachIndexed { i, f ->
                 Text("${f.name} (${f.relation}) — ${f.phone}", fontSize = 18.sp)
                 TextButton(onClick = { favs = favs.filterIndexed { j, _ -> j != i }; prefs.favorites = favs }) { Text("Quitar") }
@@ -122,25 +122,13 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
             Text("El primer contacto es al que llama el botón S.O.S.", fontSize = 14.sp)
         }
 
-        Section("5. Optimizar el teléfono (ADB)") {
-            Text("Activa Opciones de desarrollador (toca 7 veces \"Número de compilación\"), luego \"Depuración USB\" o \"Depuración inalámbrica\" y desde la PC ejecuta tools/optimizar.ps1, o estos comandos:")
-            Text(Optimizer.PC_COMMANDS, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-            Text("Permisos ADB: ${if (Optimizer.hasSecure(ctx)) "✅" else "❌"}   Protección de instalaciones: ${if (InstallGuard.isOwner(ctx)) "✅" else "❌"}")
-            BigButton("Abrir Opciones de desarrollador") {
-                runCatching { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
-            }
-            BigButton("Aplicar optimizaciones ahora") {
-                optimizeResult = Optimizer.applyAll(ctx)
-                InstallGuard.lock(ctx)
-            }
-            optimizeResult?.forEach { Text("${if (it.ok) "✅" else "❌"} ${it.name}") }
-        }
+        OptimizerSection()
 
-        Section("6. Seguridad") {
+        Section("Seguridad") {
             OutlinedTextField(pin, { pin = it.filter(Char::isDigit).take(8) }, label = { Text("PIN de ajustes") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword))
             BigButton("Guardar PIN") { if (pin.length >= 4) { prefs.pin = pin; msg = "PIN guardado" } }
-            OutlinedButton(onClick = {
+            if (!STANDALONE) OutlinedButton(onClick = {
                 Services.setHomeEnabled(ctx, false); onResetRole()
             }, modifier = Modifier.fillMaxWidth()) { Text("Cambiar rol de esta app") }
         }

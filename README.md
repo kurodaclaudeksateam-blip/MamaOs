@@ -9,6 +9,18 @@ Una sola APK de Android con **dos roles** que se eligen al abrirla por primera v
 
 Referencias de diseño en [`docs/referencias/`](docs/referencias/).
 
+## Dos APKs
+
+| APK | Paquete | Para qué |
+|---|---|---|
+| **MamaOS** (`full`) | `com.mamaos` | Completa: Teléfono de Mamá + Control MamaOS con relay cifrado |
+| **MamaOS Test** (`prueba`) | `com.mamaos.test` | Solo launcher + optimizador. Sin Control, sin emparejamiento, sin ubicación ni red. El SOS llama directo al primer contacto. Se puede instalar junto a la completa |
+
+```
+./gradlew assembleFullDebug     # app/build/outputs/apk/full/debug/app-full-debug.apk
+./gradlew assemblePruebaDebug   # app/build/outputs/apk/prueba/debug/app-prueba-debug.apk
+```
+
 ## Estilos del launcher
 
 1. **Botones de colores** – cuadrícula de 2 columnas con colores vivos y SOS rojo.
@@ -54,19 +66,33 @@ Si no está configurado como *device owner*, MamaOS igual avisa a Control de cad
 
 Para quitarlo: Ajustes de MamaOS → "Cambiar rol", o `adb shell dpm remove-active-admin com.mamaos/.senior.MamaDeviceAdmin` (debug).
 
-## Optimizador por ADB
+## Optimizador (opcional, sin PC, con Shizuku)
 
-1. En el teléfono de Mamá: *Ajustes → Acerca del teléfono →* tocar 7 veces **Número de compilación** (activa las Opciones de desarrollador).
-2. *Opciones de desarrollador →* **Depuración USB** (o **Depuración inalámbrica**: `adb pair IP:PUERTO` y `adb connect IP:PUERTO`).
-3. Desde la PC:
-   ```
-   adb install app-debug.apk
-   powershell -ExecutionPolicy Bypass -File tools\optimizar.ps1
-   ```
-   (Linux/macOS: `tools/optimizar.sh`)
+**Es opcional en ambas APKs:** MamaOS funciona igual sin optimizar; en Ajustes se puede tocar LISTO sin hacerlo.
 
-El script concede permisos especiales, acelera las animaciones, pone letra grande, alto contraste y pantalla encendida 5 min, quita la app de la optimización de batería, desactiva apps basura conocidas (es reversible con `adb shell cmd package install-existing <paquete>`), configura *device owner* y deja MamaOS como pantalla de inicio.
-Después, en MamaOS → Ajustes → **"Aplicar optimizaciones ahora"** (la app guarda los permisos para reaplicarlas sola).
+Las optimizaciones se ejecutan desde el propio teléfono con [Shizuku](https://shizuku.rikka.app/), que da permisos de ADB sin computadora:
+
+1. Instalar **Shizuku** desde la Play Store (MamaOS tiene un botón).
+2. *Ajustes → Acerca del teléfono →* tocar 7 veces **Número de compilación**.
+3. *Opciones de desarrollador →* activar **Depuración inalámbrica** (con WiFi).
+4. En Shizuku: **Iniciar con depuración inalámbrica → Emparejar** y escribir el código que aparece en la notificación.
+5. En MamaOS → Ajustes → **Optimizar el teléfono (opcional)** → *Dar permiso a MamaOS* → marcar lo que se quiera → **OPTIMIZAR AHORA**.
+
+| Paso | Qué hace | ¿Se deshace? |
+|---|---|---|
+| Permisos especiales | `WRITE_SECURE_SETTINGS`, ajustes del sistema, sin límite de batería | — |
+| Animaciones rápidas | 0.5x | ✅ |
+| Letra extra grande | 130 % | ✅ |
+| Negrita y alto contraste | texto más legible | ✅ |
+| Pantalla 5 minutos | no se apaga mientras lee | ✅ |
+| Toques tolerantes | mantener presionado = 1 s | ✅ |
+| Ahorro de batería | sin búsqueda WiFi/BT de fondo | ✅ |
+| Desactivar apps innecesarias | lista conocida de apps de fábrica (`pm disable-user`) | ✅ |
+| Liberar espacio | `pm trim-caches` | — |
+| Pantalla de inicio | deja MamaOS como launcher | — |
+| Bloquear instalaciones (*solo completa, desmarcado*) | `dpm set-device-owner`; requiere quitar antes las cuentas | — |
+
+El botón **"Deshacer los pasos marcados"** revierte los cambios. Los scripts de [`tools/`](tools/) siguen disponibles para quien prefiera hacerlo desde una PC.
 
 ## Servidor (relay cifrado)
 
@@ -80,7 +106,7 @@ sdk.dir=C:/Android/sdk
 MAMAOS_RELAY_URL=https://hzczkctotjlqengreyko.supabase.co
 MAMAOS_RELAY_KEY=<anon key del proyecto: Supabase → Project Settings → API>
 ```
-y compila: `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`.
+y compila (ver *Dos APKs*).
 
 Instala **la misma APK** en ambos teléfonos y elige el rol en cada uno.
 
@@ -88,7 +114,7 @@ Instala **la misma APK** en ambos teléfonos y elige el rol en cada uno.
 
 1. **Teléfono del familiar:** abrir MamaOS → *Control MamaOS* → escribir nombres → **Generar QR**.
 2. **Teléfono de Mamá:** abrir MamaOS → *Teléfono de Mamá* → conceder permisos → **Escanear QR** → *Poner MamaOS como pantalla de inicio* → elegir estilo → agregar contactos → **LISTO**.
-3. (Opcional, recomendado) Ejecutar `tools/optimizar.ps1` desde la PC.
+3. (Opcional) Optimizar con Shizuku desde Ajustes.
 
 ## Estructura
 
@@ -106,5 +132,4 @@ docs/supabase.sql            # esquema del buzón cifrado
 ## Pendiente / ideas
 
 - Notificaciones push (FCM) en lugar de consultar el servidor cada 15–20 s, para ahorrar batería.
-- Optimizar sin PC usando Shizuku o la depuración inalámbrica desde el propio teléfono.
 - Geocercas (avisar si sale de una zona).
