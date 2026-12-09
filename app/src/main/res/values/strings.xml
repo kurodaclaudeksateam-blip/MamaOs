@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MamaOS</string>
+    <string name="admin_label">Protección MamaOS</string>
+    <string name="admin_desc">Impide instalar apps sin permiso de Control MamaOS y evita que se desinstale la protección.</string>
+</resources>
