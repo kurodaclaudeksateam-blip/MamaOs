@@ -21,27 +21,28 @@ android {
         applicationId = "com.mamaos"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     // Dos APKs desde el mismo código:
-    //  - full: teléfono de Mamá + Control MamaOS (relay cifrado).
-    //  - prueba ("MamaOS Test"): solo launcher + optimizador Shizuku, sin conexión con Control (se instala aparte).
+    //  - pro ("MamaOS Pro"): teléfono de Mamá + Control MamaOS (relay cifrado).
+    //  - basic ("MamaOS Basic"): solo launcher + optimizador Shizuku, sin conexión con Control (se instala aparte).
+    //  Los applicationId no cambian (com.mamaos / com.mamaos.test) para que se actualicen sobre las versiones ya instaladas.
     flavorDimensions += "mode"
     productFlavors {
-        create("full") {
+        create("pro") {
             dimension = "mode"
-            resValue("string", "app_name", "MamaOS")
+            resValue("string", "app_name", "MamaOS Pro")
             buildConfigField("boolean", "STANDALONE", "false")
             buildConfigField("String", "RELAY_URL", "\"${prop("MAMAOS_RELAY_URL")}\"")
             buildConfigField("String", "RELAY_KEY", "\"${prop("MAMAOS_RELAY_KEY")}\"")
         }
-        create("prueba") {
+        create("basic") {
             dimension = "mode"
             applicationIdSuffix = ".test"
-            versionNameSuffix = "-test"
-            resValue("string", "app_name", "MamaOS Test")
+            versionNameSuffix = "-basic"
+            resValue("string", "app_name", "MamaOS Basic")
             buildConfigField("boolean", "STANDALONE", "true")
             buildConfigField("String", "RELAY_URL", "\"\"")
             buildConfigField("String", "RELAY_KEY", "\"\"")

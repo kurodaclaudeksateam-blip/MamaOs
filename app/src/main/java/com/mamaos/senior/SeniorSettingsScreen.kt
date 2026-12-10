@@ -29,7 +29,11 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import com.mamaos.BuildConfig.STANDALONE
 import com.mamaos.core.Favorite
+import com.mamaos.core.HomeDefaults
+import com.mamaos.core.HomeItem
 import com.mamaos.core.LauncherStyle
+import com.mamaos.core.ThemeMode
+import com.mamaos.core.UiSize
 import com.mamaos.core.Pairing
 import com.mamaos.core.Prefs
 import com.mamaos.core.Services
@@ -43,8 +47,6 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
     val ctx = LocalContext.current
     var paired by remember { mutableStateOf(prefs.isPaired) }
     var style by remember { mutableStateOf(prefs.style) }
-    var pickApp by remember { mutableStateOf(false) }
-    var singleLabel by remember { mutableStateOf(prefs.singleButtonLabel) }
     var pin by remember { mutableStateOf(prefs.pin) }
     var favs by remember { mutableStateOf(prefs.favorites) }
     var msg by remember { mutableStateOf("") }
@@ -108,9 +110,13 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
                     Text(s.label, fontSize = 20.sp)
                 }
             }
-            if (style == LauncherStyle.UN_BOTON) {
-                BigButton("App del botón único: $singleLabel") { pickApp = true }
-            }
+        }
+
+        HomeItemsEditor(prefs, style)
+
+        Section("Tamaño, modo y contraste") {
+            DisplayOptions(prefs)
+            Text("Mamá también puede cambiarlo sola con el botón PANTALLA (si está en su pantalla de inicio).", fontSize = 14.sp)
         }
 
         Section("Contactos grandes en pantalla") {
@@ -125,6 +131,9 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
         OptimizerSection()
 
         Section("Seguridad") {
+            Text("El PIN protege esta pantalla de ajustes. Para entrar desde el launcher, mantén presionada la hora.", fontSize = 15.sp)
+            if (prefs.pinIsDefault) Text("⚠ Aún usas el PIN de fábrica 1234. Cámbialo para que nadie mueva los ajustes.",
+                fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
             OutlinedTextField(pin, { pin = it.filter(Char::isDigit).take(8) }, label = { Text("PIN de ajustes") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword))
             BigButton("Guardar PIN") { if (pin.length >= 4) { prefs.pin = pin; msg = "PIN guardado" } }
@@ -138,10 +147,6 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
         }
     }
 
-    if (pickApp) AppPickerDialog(onDismiss = { pickApp = false }) { a ->
-        prefs.singleButtonPackage = a.pkg; prefs.singleButtonLabel = a.label
-        singleLabel = a.label; pickApp = false
-    }
 }
 
 @Composable
@@ -170,6 +175,86 @@ private fun AddFavorite(onAdd: (Favorite) -> Unit) {
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone))
     BigButton("Agregar contacto") {
         if (name.isNotBlank() && phone.isNotBlank()) { onAdd(Favorite(name.trim(), phone.trim(), rel.trim())); name = ""; rel = ""; phone = "" }
+    }
+}
+
+/** Elige qué botones muestra cada estilo (hasta 12, o hasta 4 en "Botones gigantes") y en qué orden. */
+@Composable
+fun HomeItemsEditor(prefs: Prefs, style: LauncherStyle) {
+    var items by remember(style) { mutableStateOf(prefs.homeItems(style)) }
+    var picking by remember { mutableStateOf(false) }
+    val max = if (style == LauncherStyle.UN_BOTON) HomeDefaults.MAX_BUTTONS else HomeDefaults.MAX_TILES
+    fun save(v: List<HomeItem>) { items = v; prefs.setHomeItems(style, v) }
+    Section("Botones en pantalla (estilo: ${style.label})") {
+        Text(if (style == LauncherStyle.UN_BOTON) "Empieza con 1 botón gigante y admite hasta 4. También puedes dejar presionado un botón en la pantalla de inicio (pide el PIN) para cambiarlo, agregar otro o quitarlo."
+             else "Elige qué apps se ven y en qué orden (máximo $max). Los contactos grandes van siempre arriba. En la pantalla de inicio, deja presionado un botón (pide el PIN) para cambiarlo.", fontSize = 15.sp)
+        items.forEachIndexed { i, it ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                HomeItemIcon(it, MaterialTheme.colorScheme.primary, Modifier.size(36.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(it.label, fontSize = 18.sp, modifier = Modifier.weight(1f))
+                TextButton(enabled = i > 0, onClick = { save(items.toMutableList().apply { add(i - 1, removeAt(i)) }) }) { Text("▲", fontSize = 18.sp) }
+                TextButton(enabled = i < items.lastIndex, onClick = { save(items.toMutableList().apply { add(i + 1, removeAt(i)) }) }) { Text("▼", fontSize = 18.sp) }
+                TextButton(enabled = items.size > 1, onClick = { save(items.filterIndexed { j, _ -> j != i }) }) { Text("Quitar") }
+            }
+        }
+        if (items.size < max) BigButton("Agregar app o botón") { picking = true }
+        OutlinedButton(onClick = { prefs.resetHomeItems(style); items = prefs.homeItems(style) }, modifier = Modifier.fillMaxWidth()) {
+            Text("Volver a los botones de fábrica")
+        }
+    }
+    if (picking) ItemPickerDialog(exclude = items.map { it.id }.toSet(), onDismiss = { picking = false }) { save(items + it); picking = false }
+}
+
+@Composable
+fun ItemPickerDialog(exclude: Set<String>, onDismiss: () -> Unit, onPick: (HomeItem) -> Unit) {
+    val ctx = LocalContext.current
+    val apps = remember { AppLauncher.installedApps(ctx) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("¿Qué botón agrego?") },
+        text = {
+            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
+                Text("Botones de MamaOS", fontWeight = FontWeight.Bold)
+                Builtins.all.filter { it.id !in exclude && true }.forEach { b ->
+                    Row(Modifier.fillMaxWidth().clickable { onPick(HomeItem(b.id, b.label)) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(b.icon, null, Modifier.size(36.dp)); Spacer(Modifier.width(12.dp)); Text(b.label, fontSize = 18.sp)
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("Apps instaladas", fontWeight = FontWeight.Bold)
+                apps.filter { "app:${it.pkg}" !in exclude }.forEach { a ->
+                    Row(Modifier.fillMaxWidth().clickable { onPick(HomeItem("app:${a.pkg}", a.label)) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Image(remember(a.pkg) { a.icon.toBitmap(96, 96).asImageBitmap() }, null, Modifier.size(36.dp))
+                        Spacer(Modifier.width(12.dp)); Text(a.label, fontSize = 18.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancelar") } }
+    )
+}
+
+@Composable
+fun DisplayOptions(prefs: Prefs) {
+    var size by remember { mutableStateOf(prefs.uiSize) }
+    var mode by remember { mutableStateOf(prefs.themeMode) }
+    var high by remember { mutableStateOf(prefs.highContrast) }
+    Text("Tamaño de iconos y letras:", fontWeight = FontWeight.Bold)
+    UiSize.entries.forEach { s ->
+        Row(Modifier.fillMaxWidth().clickable { size = s; prefs.uiSize = s }, verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(selected = size == s, onClick = { size = s; prefs.uiSize = s }); Text(s.label, fontSize = 18.sp)
+        }
+    }
+    Text("Modo:", fontWeight = FontWeight.Bold)
+    ThemeMode.entries.forEach { m ->
+        Row(Modifier.fillMaxWidth().clickable { mode = m; prefs.themeMode = m }, verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(selected = mode == m, onClick = { mode = m; prefs.themeMode = m }); Text(m.label, fontSize = 18.sp)
+        }
+    }
+    Row(Modifier.fillMaxWidth().clickable { high = !high; prefs.highContrast = high }, verticalAlignment = Alignment.CenterVertically) {
+        Switch(checked = high, onCheckedChange = { high = it; prefs.highContrast = it })
+        Spacer(Modifier.width(12.dp)); Text("Alto contraste (negro y blanco puros, bordes gruesos)", fontSize = 18.sp)
     }
 }
 

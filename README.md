@@ -6,8 +6,8 @@
 
 | APK | Enlace |
 |---|---|
-| **MamaOS** (completa) | [MamaOS-0.1.0.apk](https://hzczkctotjlqengreyko.supabase.co/storage/v1/object/public/mamaos/apk/MamaOS-0.1.0.apk) |
-| **MamaOS Test** (solo launcher) | [MamaOS-Test-0.1.0.apk](https://hzczkctotjlqengreyko.supabase.co/storage/v1/object/public/mamaos/apk/MamaOS-Test-0.1.0.apk) |
+| **MamaOS Pro** | [MamaOS-Pro-0.2.0.apk](https://hzczkctotjlqengreyko.supabase.co/storage/v1/object/public/mamaos/apk/MamaOS-Pro-0.2.0.apk) |
+| **MamaOS Basic** (solo launcher) | [MamaOS-Basic-0.2.0.apk](https://hzczkctotjlqengreyko.supabase.co/storage/v1/object/public/mamaos/apk/MamaOS-Basic-0.2.0.apk) |
 
 Página promocional: [web/index.html](web/index.html) (con capturas reales en [web/img](web/img)).
 
@@ -25,8 +25,8 @@ Referencias de diseño en [`docs/referencias/`](docs/referencias/).
 
 | APK | Paquete | Para qué |
 |---|---|---|
-| **MamaOS** (`full`) | `com.mamaos` | Completa: Teléfono de Mamá + Control MamaOS con relay cifrado |
-| **MamaOS Test** (`prueba`) | `com.mamaos.test` | Solo launcher + optimizador. Sin Control, sin emparejamiento, sin ubicación ni red. El SOS llama directo al primer contacto. Se puede instalar junto a la completa |
+| **MamaOS Pro** (`pro`) | `com.mamaos` | Completa: Teléfono de Mamá + Control MamaOS con relay cifrado |
+| **MamaOS Basic** (`basic`) | `com.mamaos.test` | Solo launcher + optimizador. Sin Control, sin emparejamiento, sin ubicación ni red. El SOS llama directo al primer contacto. Se puede instalar junto a la completa |
 
 ```
 ./gradlew assembleFullDebug     # app/build/outputs/apk/full/debug/app-full-debug.apk
@@ -62,6 +62,12 @@ Todos muestran hora, fecha y batería en grande. Los contactos favoritos aparece
 | 📦 Pidió instalar una app | Botón "Pedir instalar una app" en *Todas las apps* |
 | ⚠️ Instaló una app | Aviso si se instaló algo, indicando si tenía aprobación |
 | ✅ Escuchó tu mensaje | Confirmación al reproducir el audio |
+
+## Pantalla de inicio: apps, tamaño, contraste y PIN (v0.2.0)
+
+- **Apps por estilo:** cada estilo guarda su lista de botones (hasta 12; en *Botones gigantes* de 1 a 4). Se edita en Ajustes → "Botones en pantalla", o **dejando presionado un botón** en la pantalla de inicio (pide el PIN): cambiar app, agregar otro botón o quitarlo.
+- **Botón PANTALLA:** Mamá cambia sola tamaño (Pequeño, Normal, Grande, Muy grande), modo claro/oscuro y alto contraste. También desde Ajustes y, en Pro, a distancia desde Control.
+- **PIN de ajustes (1234 de fábrica):** protege la pantalla de Ajustes (se abre manteniendo presionada la hora) y la edición de botones. Ajustes avisa mientras siga en 1234. En Pro, Control puede poner un PIN nuevo a distancia; en Basic, si se olvida, hay que borrar los datos de la app.
 
 ## Bloqueo de instalaciones
 

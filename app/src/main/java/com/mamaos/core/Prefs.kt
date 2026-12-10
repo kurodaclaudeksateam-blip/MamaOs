@@ -12,7 +12,28 @@ enum class LauncherStyle(val label: String) {
     COLORES("Botones de colores"),        // Opción 1: alto contraste con colores vivos
     CLARO("Claro y limpio"),              // Opción 2: tarjetas blancas
     OSCURO("Oscuro con letras amarillas"),// Opción 3: fondo negro, texto amarillo
-    UN_BOTON("Un solo botón"),            // Opción 4: un botón gigante con la app elegida
+    UN_BOTON("Botones gigantes (1 a 4)"), // Opción 4: de 1 a 4 botones gigantes con las apps elegidas
+}
+
+/** Claro / oscuro. AUTO = el que trae cada estilo (Colores y Claro: claro; Oscuro y Botones gigantes: oscuro). */
+enum class ThemeMode(val label: String) { AUTO("Según el estilo"), CLARO("Claro"), OSCURO("Oscuro") }
+
+/** Tamaño de iconos y letras del launcher. */
+enum class UiSize(val label: String, val scale: Float) {
+    CHICO("Pequeño", 0.85f), NORMAL("Normal", 1f), GRANDE("Grande", 1.15f), ENORME("Muy grande", 1.3f)
+}
+
+/** Un botón de la pantalla de inicio. id = "b:phone" (botón integrado) o "app:com.paquete" (cualquier app). */
+data class HomeItem(val id: String, val label: String)
+
+object HomeDefaults {
+    val TILES = listOf(
+        HomeItem("b:phone", "TELÉFONO"), HomeItem("b:whatsapp", "WHATSAPP"), HomeItem("b:messages", "MENSAJES"),
+        HomeItem("b:camera", "CÁMARA"), HomeItem("b:photos", "FOTOS"), HomeItem("b:display", "PANTALLA"),
+        HomeItem("b:sos", "S.O.S."),
+    )
+    const val MAX_TILES = 12
+    const val MAX_BUTTONS = 4
 }
 
 data class Favorite(val name: String, val phone: String, val relation: String)
@@ -58,8 +79,41 @@ class Prefs(ctx: Context) {
         get() = sp.getString("single_label", "WhatsApp")!!
         set(v) = sp.edit().putString("single_label", v).apply()
 
+    // ---- Apariencia (la puede cambiar Mamá desde el botón PANTALLA) ----
+    var themeMode: ThemeMode
+        get() = runCatching { ThemeMode.valueOf(sp.getString("theme_mode", null)!!) }.getOrDefault(ThemeMode.AUTO)
+        set(v) = sp.edit().putString("theme_mode", v.name).apply()
+
+    var uiSize: UiSize
+        get() = runCatching { UiSize.valueOf(sp.getString("ui_size", null)!!) }.getOrDefault(UiSize.NORMAL)
+        set(v) = sp.edit().putString("ui_size", v.name).apply()
+
+    var highContrast: Boolean
+        get() = sp.getBoolean("high_contrast", false)
+        set(v) = sp.edit().putBoolean("high_contrast", v).apply()
+
+    /** Botones que muestra cada estilo (cada estilo guarda su propia lista). */
+    fun homeItems(style: LauncherStyle): List<HomeItem> {
+        val raw = sp.getString("items_${style.name}", null)
+            ?: return if (style == LauncherStyle.UN_BOTON) listOf(HomeItem("app:$singleButtonPackage", singleButtonLabel))
+                      else HomeDefaults.TILES
+        val arr = JSONArray(raw)
+        return (0 until arr.length()).map { arr.getJSONObject(it).let { o -> HomeItem(o.getString("id"), o.getString("label")) } }
+    }
+
+    fun setHomeItems(style: LauncherStyle, items: List<HomeItem>) {
+        val max = if (style == LauncherStyle.UN_BOTON) HomeDefaults.MAX_BUTTONS else HomeDefaults.MAX_TILES
+        val arr = JSONArray()
+        items.take(max).forEach { arr.put(JSONObject().put("id", it.id).put("label", it.label)) }
+        sp.edit().putString("items_${style.name}", arr.toString()).apply()
+    }
+
+    fun resetHomeItems(style: LauncherStyle) = sp.edit().remove("items_${style.name}").apply()
+
+    val pinIsDefault get() = pin == DEFAULT_PIN
+
     var pin: String
-        get() = sp.getString("pin", "1234")!!
+        get() = sp.getString("pin", DEFAULT_PIN)!!
         set(v) = sp.edit().putString("pin", v).apply()
 
     var caregiverName: String
@@ -119,6 +173,8 @@ class Prefs(ctx: Context) {
         }
 
     fun addEvent(e: JSONObject) { events = events + e }
+
+    companion object { const val DEFAULT_PIN = "1234" }
 
     fun registerListener(l: SharedPreferences.OnSharedPreferenceChangeListener) = sp.registerOnSharedPreferenceChangeListener(l)
     fun unregisterListener(l: SharedPreferences.OnSharedPreferenceChangeListener) = sp.unregisterOnSharedPreferenceChangeListener(l)

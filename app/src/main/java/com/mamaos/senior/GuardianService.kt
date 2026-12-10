@@ -141,7 +141,11 @@ class GuardianService : Service() {
         m.optString("single_pkg").takeIf { it.isNotEmpty() }?.let {
             prefs.singleButtonPackage = it
             prefs.singleButtonLabel = m.optString("single_label", it)
+            prefs.setHomeItems(LauncherStyle.UN_BOTON, listOf(com.mamaos.core.HomeItem("app:$it", prefs.singleButtonLabel)))
         }
+        m.optString("ui_size").takeIf { it.isNotEmpty() }?.let { runCatching { prefs.uiSize = com.mamaos.core.UiSize.valueOf(it) } }
+        m.optString("theme_mode").takeIf { it.isNotEmpty() }?.let { runCatching { prefs.themeMode = com.mamaos.core.ThemeMode.valueOf(it) } }
+        if (m.has("high_contrast")) prefs.highContrast = m.optBoolean("high_contrast")
         m.optJSONArray("favorites")?.let { arr ->
             prefs.favorites = (0 until arr.length()).map {
                 val o = arr.getJSONObject(it)

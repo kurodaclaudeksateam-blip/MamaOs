@@ -209,6 +209,10 @@ private fun RemoteLauncherSection(prefs: Prefs, onSend: (JSONObject) -> Unit) {
     var style by remember { mutableStateOf(LauncherStyle.OSCURO) }
     var pkg by remember { mutableStateOf("com.whatsapp") }
     var label by remember { mutableStateOf("WhatsApp") }
+    var size by remember { mutableStateOf(com.mamaos.core.UiSize.NORMAL) }
+    var mode by remember { mutableStateOf(com.mamaos.core.ThemeMode.AUTO) }
+    var high by remember { mutableStateOf(false) }
+    var newPin by remember { mutableStateOf("") }
     Section("Pantalla de inicio (a distancia)") {
         LauncherStyle.entries.forEach { s ->
             Row(Modifier.fillMaxWidth().clickable { style = s }, verticalAlignment = Alignment.CenterVertically) {
@@ -225,10 +229,29 @@ private fun RemoteLauncherSection(prefs: Prefs, onSend: (JSONObject) -> Unit) {
             OutlinedTextField(pkg, { pkg = it.trim() }, label = { Text("…o paquete de otra app") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(label, { label = it }, label = { Text("Texto del botón") }, modifier = Modifier.fillMaxWidth())
         }
+        Text("Tamaño:", fontWeight = FontWeight.Bold)
+        com.mamaos.core.UiSize.entries.forEach { s ->
+            Row(Modifier.fillMaxWidth().clickable { size = s }, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = size == s, onClick = { size = s }); Text(s.label)
+            }
+        }
+        Text("Modo:", fontWeight = FontWeight.Bold)
+        com.mamaos.core.ThemeMode.entries.forEach { m ->
+            Row(Modifier.fillMaxWidth().clickable { mode = m }, verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = mode == m, onClick = { mode = m }); Text(m.label)
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Switch(checked = high, onCheckedChange = { high = it }); Spacer(Modifier.width(10.dp)); Text("Alto contraste")
+        }
+        OutlinedTextField(newPin, { newPin = it.filter(Char::isDigit).take(8) }, label = { Text("PIN nuevo de ajustes (opcional, 4 a 8 dígitos)") },
+            modifier = Modifier.fillMaxWidth())
         BigButton("Enviar al teléfono") {
             val m = JSONObject().put("t", "settings").put("style", style.name)
+                .put("ui_size", size.name).put("theme_mode", mode.name).put("high_contrast", high)
             if (style == LauncherStyle.UN_BOTON) m.put("single_pkg", pkg).put("single_label", label)
-            onSend(m)
+            if (newPin.length >= 4) m.put("pin", newPin)
+            onSend(m); newPin = ""
         }
     }
 }
