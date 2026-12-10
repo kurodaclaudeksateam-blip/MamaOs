@@ -50,3 +50,18 @@ revoke all on function public.mamaos_download_hit(text) from public;
 revoke all on function public.mamaos_download_counts() from public;
 grant execute on function public.mamaos_download_hit(text) to anon, authenticated;
 grant execute on function public.mamaos_download_counts() to anon, authenticated;
+
+-- Versiones publicadas (Ajustes → Actualizaciones). Solo lectura pública.
+create table if not exists public.mamaos_versions (
+  id bigint generated always as identity primary key,
+  flavor text not null check (flavor in ('pro','basic')),
+  version_code int not null,
+  version_name text not null,
+  apk_path text not null,
+  notes text not null default '',
+  created_at timestamptz not null default now(),
+  unique (flavor, version_code)
+);
+alter table public.mamaos_versions enable row level security;
+create policy mamaos_versions_read on public.mamaos_versions for select to anon, authenticated using (true);
+grant select on public.mamaos_versions to anon, authenticated;

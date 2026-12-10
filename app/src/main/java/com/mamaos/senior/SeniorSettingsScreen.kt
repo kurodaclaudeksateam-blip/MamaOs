@@ -70,10 +70,14 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
         if (msg.isNotEmpty()) Text(msg, fontSize = 18.sp)
 
         Section("Permisos") {
-            BigButton(if (STANDALONE) "Conceder permisos (llamadas, notificaciones)" else "Conceder permisos (ubicación, llamadas, notificaciones)") {
-                val list = if (STANDALONE) mutableListOf(Manifest.permission.CALL_PHONE) else mutableListOf(
+            BigButton(if (STANDALONE) "Conceder permisos (llamadas, notificaciones)" else "Conceder permisos (ubicación, llamadas, micrófono, notificaciones)") {
+                val list = mutableListOf(
+                    Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE,
+                    Manifest.permission.READ_CALL_LOG, Manifest.permission.ANSWER_PHONE_CALLS,
+                )
+                if (!STANDALONE) list += listOf(
                     Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.CALL_PHONE, Manifest.permission.CAMERA,
+                    Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO,
                 )
                 if (Build.VERSION.SDK_INT >= 33) list += Manifest.permission.POST_NOTIFICATIONS
                 perms.launch(list.toTypedArray())
@@ -81,7 +85,7 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
             if (!STANDALONE && Build.VERSION.SDK_INT >= 29) BigButton("Ubicación: \"Permitir todo el tiempo\"") {
                 bgLocation.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
             }
-            if (!STANDALONE && Build.VERSION.SDK_INT >= 34) BigButton("Permitir mensajes de voz a pantalla completa") {
+            if (Build.VERSION.SDK_INT >= 34) BigButton(if (STANDALONE) "Permitir llamadas a pantalla completa" else "Permitir llamadas y mensajes de voz a pantalla completa") {
                 ctx.startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:${ctx.packageName}")))
             }
             BigButton("Quitar ahorro de batería para MamaOS") {
@@ -128,7 +132,20 @@ fun SeniorSettingsScreen(prefs: Prefs, onDone: () -> Unit, onResetRole: () -> Un
             Text("El primer contacto es al que llama el botón S.O.S.", fontSize = 14.sp)
         }
 
+        Section("Llamadas entrantes") {
+            var big by remember { mutableStateOf(prefs.bigCallScreen) }
+            Row(Modifier.fillMaxWidth().clickable { big = !big; prefs.bigCallScreen = big }, verticalAlignment = Alignment.CenterVertically) {
+                Switch(checked = big, onCheckedChange = { big = it; prefs.bigCallScreen = it })
+                Spacer(Modifier.width(12.dp))
+                Text("Pantalla grande al recibir llamadas: nombre del contacto y botones gigantes CONTESTAR / COLGAR", fontSize = 17.sp)
+            }
+            if (!CallUi.hasPhonePerms(ctx)) Text("⚠ Falta conceder los permisos de llamadas (botón de arriba, en Permisos).",
+                fontSize = 15.sp, color = MaterialTheme.colorScheme.error)
+        }
+
         OptimizerSection()
+
+        UpdateSection()
 
         Section("Seguridad") {
             Text("El PIN protege esta pantalla de ajustes. Para entrar desde el launcher, mantén presionada la hora.", fontSize = 15.sp)

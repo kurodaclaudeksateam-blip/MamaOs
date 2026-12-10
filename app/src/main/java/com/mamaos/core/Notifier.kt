@@ -14,12 +14,14 @@ object Notifier {
     const val CH_SERVICE = "service"
     const val CH_ALERT = "alerts"
     const val CH_VOICE = "voice"
+    const val CH_CALL = "calls"
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CH_SERVICE, "MamaOS activo", NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel(CH_ALERT, "Alertas de familia", NotificationManager.IMPORTANCE_HIGH))
         nm.createNotificationChannel(NotificationChannel(CH_VOICE, "Mensajes de voz", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(CH_CALL, "Llamadas con botones grandes", NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
     }
 
     fun openApp(ctx: Context): PendingIntent = PendingIntent.getActivity(

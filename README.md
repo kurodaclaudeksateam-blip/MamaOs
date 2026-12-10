@@ -6,8 +6,8 @@
 
 | APK | Enlace |
 |---|---|
-| **MamaOS Pro** | [MamaOS-Pro-0.2.0.apk](https://hzczkctotjlqengreyko.supabase.co/storage/v1/object/public/mamaos/apk/MamaOS-Pro-0.2.0.apk) |
-| **MamaOS Basic** (solo launcher) | [MamaOS-Basic-0.2.0.apk](https://hzczkctotjlqengreyko.supabase.co/storage/v1/object/public/mamaos/apk/MamaOS-Basic-0.2.0.apk) |
+| **MamaOS Pro** | [MamaOS-Pro-0.3.0.apk](https://hzczkctotjlqengreyko.supabase.co/storage/v1/object/public/mamaos/apk/MamaOS-Pro-0.3.0.apk) |
+| **MamaOS Basic** (solo launcher) | [MamaOS-Basic-0.3.0.apk](https://hzczkctotjlqengreyko.supabase.co/storage/v1/object/public/mamaos/apk/MamaOS-Basic-0.3.0.apk) |
 
 Página promocional: [web/index.html](web/index.html) (con capturas reales en [web/img](web/img)).
 
@@ -26,11 +26,12 @@ Referencias de diseño en [`docs/referencias/`](docs/referencias/).
 | APK | Paquete | Para qué |
 |---|---|---|
 | **MamaOS Pro** (`pro`) | `com.mamaos` | Completa: Teléfono de Mamá + Control MamaOS con relay cifrado |
-| **MamaOS Basic** (`basic`) | `com.mamaos.test` | Solo launcher + optimizador. Sin Control, sin emparejamiento, sin ubicación ni red. El SOS llama directo al primer contacto. Se puede instalar junto a la completa |
+| **MamaOS Basic** (`basic`) | `com.mamaos.test` | Solo launcher + optimizador. Sin Control, sin emparejamiento ni ubicación (internet solo para buscar actualizaciones). El SOS llama directo al primer contacto. Se puede instalar junto a la completa |
 
 ```
-./gradlew assembleFullDebug     # app/build/outputs/apk/full/debug/app-full-debug.apk
-./gradlew assemblePruebaDebug   # app/build/outputs/apk/prueba/debug/app-prueba-debug.apk
+./gradlew assembleProRelease     # app/build/outputs/apk/pro/release/app-pro-release.apk   (firmada)
+./gradlew assembleBasicRelease   # app/build/outputs/apk/basic/release/app-basic-release.apk (firmada)
+./gradlew assembleProDebug assembleBasicDebug   # versiones de prueba
 ```
 
 ## Estilos del launcher
@@ -62,6 +63,46 @@ Todos muestran hora, fecha y batería en grande. Los contactos favoritos aparece
 | 📦 Pidió instalar una app | Botón "Pedir instalar una app" en *Todas las apps* |
 | ⚠️ Instaló una app | Aviso si se instaló algo, indicando si tenía aprobación |
 | ✅ Escuchó tu mensaje | Confirmación al reproducir el audio |
+
+## Novedades v0.3.0
+
+- **Llamadas entrantes con pantalla grande** (Pro y Basic): al sonar el teléfono se abre, también con la pantalla bloqueada, una pantalla con el nombre del contacto (si está en los contactos grandes) y botones gigantes **CONTESTAR** / **COLGAR**; ya en la llamada muestra el tiempo y un botón **ALTAVOZ**. Se activa o desactiva en Ajustes → "Llamadas entrantes". Necesita los permisos de teléfono (botón "Conceder permisos") y, en Android 14+, "Permitir llamadas a pantalla completa".
+- **Voz en los dos sentidos** (Pro): el mensaje de voz que llega trae **RESPONDER**; además se puede poner el botón **MENSAJE DE VOZ** en la pantalla de inicio para que mamá grabe un audio cuando quiera. A Control le llega cifrado, a pantalla completa, con ESCUCHAR y RESPONDER.
+- **Actualizaciones desde Ajustes** (Pro, Basic y Control): MamaOS consulta la tabla `mamaos_versions` de Supabase, descarga el APK del bucket `mamaos` y abre el instalador de Android. En Pro con bloqueo de instalaciones, se abre una ventana de 10 min para poder actualizar.
+- **APKs firmadas** con una firma propia (release).
+
+### Publicar una versión nueva
+
+1. Sube `versionCode` y `versionName` en `app/build.gradle.kts`.
+2. `./gradlew assembleProRelease assembleBasicRelease` (con la **misma** firma).
+3. Sube los APK a Storage → bucket `mamaos` → carpeta `apk/` (p. ej. `MamaOS-Pro-0.4.0.apk`).
+4. En el SQL Editor de Supabase:
+   ```sql
+   insert into public.mamaos_versions (flavor, version_code, version_name, apk_path, notes) values
+     ('pro',   4, '0.4.0', 'apk/MamaOS-Pro-0.4.0.apk',   'Qué cambió'),
+     ('basic', 4, '0.4.0', 'apk/MamaOS-Basic-0.4.0.apk', 'Qué cambió');
+   ```
+   Los teléfonos lo verán en Ajustes → Actualizaciones.
+
+### Firmar las APKs
+
+La firma vive en `keystore/` (ignorada por git, **nunca la subas**):
+
+- `keystore/mamaos-release.jks`: el almacén de claves (RSA 4096, válido ~27 años, alias `mamaos`).
+- `keystore/keystore.properties`: ruta, alias y contraseñas que lee Gradle.
+
+Si no existe, créala una vez:
+```
+keytool -genkeypair -keystore keystore/mamaos-release.jks -storetype PKCS12 -alias mamaos -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=MamaOS, O=MamaOS, C=MX"
+```
+y escribe `keystore/keystore.properties`:
+```
+storeFile=keystore/mamaos-release.jks
+storePassword=...
+keyAlias=mamaos
+keyPassword=...
+```
+**Guarda una copia de los dos archivos** (USB, gestor de contraseñas). Sin ellos Android rechaza las actualizaciones y habría que desinstalar en todos los teléfonos. Pasar de las APKs de prueba (debug, ≤0.2.0) a las firmadas requiere desinstalar una sola vez.
 
 ## Pantalla de inicio: apps, tamaño, contraste y PIN (v0.2.0)
 

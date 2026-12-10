@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
  * Esquema en docs/supabase.sql. Funciona igual por WiFi o datos móviles.
  *
  * Tipos de mensaje (campo "t" dentro del JSON cifrado):
- *  Mamá → Control: status, location, alert, install_request, installed, voice_ack
+ *  Mamá → Control: status, location, alert, install_request, installed, voice_ack, voice (respuesta de voz)
  *  Control → Mamá: voice, install_decision, settings, ping
  */
 class Relay(private val prefs: Prefs) {

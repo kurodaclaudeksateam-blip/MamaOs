@@ -7,3 +7,7 @@ local.properties
 captures/
 *.keystore
 *.jks
+
+# Firma de release (NO subir: si se pierde no se pueden publicar actualizaciones)
+keystore/
+keystore.properties

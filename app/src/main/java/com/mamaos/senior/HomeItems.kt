@@ -30,8 +30,9 @@ object Builtins {
         Builtin("b:photos", "FOTOS", Icons.Filled.Photo),
         Builtin("b:contacts", "CONTACTOS", Icons.Filled.Contacts),
         Builtin("b:display", "PANTALLA", Icons.Filled.FormatSize),
+        Builtin("b:voice", "MENSAJE DE VOZ", Icons.Filled.Mic),
         Builtin("b:sos", "S.O.S.", Icons.Filled.NotificationsActive, danger = true),
-    )
+    ).filter { !(BuildConfig.STANDALONE && it.id == "b:voice") } // Basic no tiene Control
     fun of(id: String) = all.firstOrNull { it.id == id }
 }
 
@@ -45,6 +46,7 @@ fun runHomeItem(ctx: Context, prefs: Prefs, item: HomeItem, openDisplay: () -> U
         "b:photos" -> AppLauncher.gallery(ctx)
         "b:contacts" -> AppLauncher.contacts(ctx)
         "b:display" -> openDisplay()
+        "b:voice" -> VoiceMessageActivity.record(ctx)
         "b:sos" -> if (BuildConfig.STANDALONE) {
             // Basic: sin Control, el SOS llama directo al primer contacto (o abre el marcador)
             prefs.favorites.firstOrNull()?.let { f -> AppLauncher.call(ctx, f.phone) } ?: AppLauncher.phone(ctx)

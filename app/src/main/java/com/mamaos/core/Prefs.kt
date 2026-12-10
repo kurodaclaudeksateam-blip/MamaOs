@@ -31,7 +31,7 @@ object HomeDefaults {
         HomeItem("b:phone", "TELÉFONO"), HomeItem("b:whatsapp", "WHATSAPP"), HomeItem("b:messages", "MENSAJES"),
         HomeItem("b:camera", "CÁMARA"), HomeItem("b:photos", "FOTOS"), HomeItem("b:display", "PANTALLA"),
         HomeItem("b:sos", "S.O.S."),
-    )
+    ).let { if (com.mamaos.BuildConfig.STANDALONE) it else it.toMutableList().apply { add(size - 1, HomeItem("b:voice", "MENSAJE DE VOZ")) } }
     const val MAX_TILES = 12
     const val MAX_BUTTONS = 4
 }
@@ -109,6 +109,19 @@ class Prefs(ctx: Context) {
     }
 
     fun resetHomeItems(style: LauncherStyle) = sp.edit().remove("items_${style.name}").apply()
+
+    /** Pantalla grande para llamadas entrantes (activada por defecto). */
+    var bigCallScreen: Boolean
+        get() = sp.getBoolean("big_call", true)
+        set(v) = sp.edit().putBoolean("big_call", v).apply()
+
+    var lastCallNumber: String
+        get() = sp.getString("last_call_number", "")!!
+        set(v) = sp.edit().putString("last_call_number", v).apply()
+
+    var lastCallAt: Long
+        get() = sp.getLong("last_call_at", 0)
+        set(v) = sp.edit().putLong("last_call_at", v).apply()
 
     val pinIsDefault get() = pin == DEFAULT_PIN
 

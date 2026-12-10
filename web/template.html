@@ -135,14 +135,14 @@ footer img{width:44px;margin:0 auto 8px}
   <div class="dls">
     <a class="dl a" data-apk="full" href="{{apk_full}}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-      <span><strong>Descargar MamaOS Pro</strong><small>Launcher + Control familiar · 18 MB</small><em class="cnt" hidden></em></span>
+      <span><strong>Descargar MamaOS Pro</strong><small>Launcher + Control familiar · 12 MB</small><em class="cnt" hidden></em></span>
     </a>
     <a class="dl b" data-apk="test" href="{{apk_test}}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
-      <span><strong>Descargar MamaOS Basic</strong><small>Solo launcher, sin Control ni internet · 18 MB</small><em class="cnt" hidden></em></span>
+      <span><strong>Descargar MamaOS Basic</strong><small>Solo launcher, sin Control · 12 MB</small><em class="cnt" hidden></em></span>
     </a>
   </div>
-  <p class="note">Versión 0.2.0 · Android 8 o superior · descarga directa del archivo .apk</p>
+  <p class="note">Versión 0.3.0 · Android 8 o superior · APK firmada · descarga directa</p>
   <div class="stage" aria-label="Capturas reales del launcher">
     <div class="phone p2"><img src="{{img:test-oscuro}}" alt="Estilo oscuro con letras amarillas"></div>
     <div class="phone p1"><img src="{{img:test-colores}}" alt="Estilo de botones de colores"></div>
@@ -163,7 +163,8 @@ footer img{width:44px;margin:0 auto 8px}
         <li>4 estilos; eliges qué apps se ven en cada uno</li>
         <li>Ubicación y batería compartidas con la familia</li>
         <li>Aviso si se descarga, se apaga o pierde señal</li>
-        <li>Mensajes de voz que se abren a pantalla completa</li>
+        <li>Mensajes de voz en los dos sentidos: mamá también responde</li>
+        <li>Llamadas con pantalla grande: CONTESTAR y COLGAR</li>
         <li>No se instalan apps sin aprobación de Control</li>
         <li>Optimizador opcional con Shizuku</li>
       </ul>
@@ -176,11 +177,12 @@ footer img{width:44px;margin:0 auto 8px}
       <ul>
         <li>4 estilos; eliges qué apps se ven en cada uno</li>
         <li>Contactos grandes y botón S.O.S. que llama al primero</li>
+        <li>Llamadas con pantalla grande: CONTESTAR y COLGAR</li>
         <li>Optimizador opcional con Shizuku, sin PC</li>
         <li>Se instala junto a la completa sin chocar</li>
-        <li class="no">Sin Control, sin ubicación, sin red</li>
+        <li class="no">Sin Control ni ubicación</li>
       </ul>
-      <p class="mini">Paquete <code>com.mamaos.test</code> · funciona sin internet</p>
+      <p class="mini">Paquete <code>com.mamaos.test</code> · internet solo para actualizarse</p>
     </div>
   </div>
 </section>
@@ -287,14 +289,14 @@ footer img{width:44px;margin:0 auto 8px}
       <li>Toca uno de los botones de descarga desde el teléfono Android.</li>
       <li>Abre el archivo <code>.apk</code> y permite “Instalar apps desconocidas” si lo pide.</li>
       <li>Abre MamaOS y sigue los ajustes: permisos, contactos y estilo.</li>
-      <li>Para el bloqueo total de instalaciones (solo completa), activa una vez el modo administrador: <code>adb shell dpm set-device-owner com.mamaos/.senior.MamaDeviceAdmin</code></li>
+      <li>Las nuevas versiones se instalan desde <b>Ajustes → Actualizaciones</b>, sin volver a esta página.</li>
     </ol>
   </div>
   <div class="final glass" style="margin-top:22px">
     <h2>Dale a mamá un teléfono que entienda</h2>
     <div class="dls">
-      <a class="dl a" data-apk="full" href="{{apk_full}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span><strong>MamaOS Pro</strong><small>Con Control · 18 MB</small><em class="cnt" hidden></em></span></a>
-      <a class="dl b" data-apk="test" href="{{apk_test}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span><strong>MamaOS Basic</strong><small>Solo launcher · 18 MB</small><em class="cnt" hidden></em></span></a>
+      <a class="dl a" data-apk="full" href="{{apk_full}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span><strong>MamaOS Pro</strong><small>Con Control · 12 MB</small><em class="cnt" hidden></em></span></a>
+      <a class="dl b" data-apk="test" href="{{apk_test}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg><span><strong>MamaOS Basic</strong><small>Solo launcher · 12 MB</small><em class="cnt" hidden></em></span></a>
     </div>
   </div>
 </section>
@@ -302,7 +304,7 @@ footer img{width:44px;margin:0 auto 8px}
 
 <footer class="wrap">
   <img src="{{logo}}" alt="">
-  <div>MamaOS 0.2.0 · Código en <a href="https://github.com/kurodaclaudeksateam-blip/MamaOs">GitHub</a></div>
+  <div>MamaOS 0.3.0 · Código en <a href="https://github.com/kurodaclaudeksateam-blip/MamaOs">GitHub</a></div>
   <div>Las capturas son reales; los nombres y datos del panel son de ejemplo.</div>
 </footer>
 <script>

@@ -19,6 +19,13 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Llamadas desde el launcher / SOS -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Pantalla grande de llamadas entrantes: saber quién llama, contestar y colgar -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Actualizaciones desde Supabase Storage -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Mensajes de voz (rol Control graba) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Cámara solo para escanear el QR de emparejamiento -->
@@ -78,6 +85,37 @@
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- Llamada entrante con botones gigantes (también con la pantalla bloqueada) -->
+        <activity
+            android:name=".senior.CallActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity="com.mamaos.call"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <receiver
+            android:name=".senior.CallReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Comparte el APK descargado con el instalador de Android -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"

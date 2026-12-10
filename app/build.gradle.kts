@@ -13,6 +13,12 @@ val localProps = Properties().apply {
 }
 fun prop(name: String) = (localProps.getProperty(name) ?: System.getenv(name) ?: "").trim()
 
+// Firma de release: keystore/keystore.properties (no se sube a git). Ver README → "Firmar las APKs".
+val signProps = Properties().apply {
+    val f = rootProject.file("keystore/keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "com.mamaos"
     compileSdk = 36
@@ -21,8 +27,20 @@ android {
         applicationId = "com.mamaos"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
+        // Actualizaciones (tabla mamaos_versions + Storage). Clave pública (publishable), solo lectura.
+        buildConfigField("String", "UPDATE_URL", "\"${prop("MAMAOS_RELAY_URL")}\"")
+        buildConfigField("String", "UPDATE_KEY", "\"${prop("MAMAOS_PUBLIC_KEY")}\"")
+    }
+
+    signingConfigs {
+        if (signProps.getProperty("storeFile") != null) create("release") {
+            storeFile = rootProject.file(signProps.getProperty("storeFile"))
+            storePassword = signProps.getProperty("storePassword")
+            keyAlias = signProps.getProperty("keyAlias")
+            keyPassword = signProps.getProperty("keyPassword")
+        }
     }
 
     // Dos APKs desde el mismo código:
@@ -51,6 +69,7 @@ android {
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }

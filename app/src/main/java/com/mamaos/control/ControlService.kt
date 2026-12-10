@@ -53,6 +53,29 @@ class ControlService : Service() {
         }
     }
 
+    /** Mamá respondió con un mensaje de voz: se guarda y se abre a pantalla completa. */
+    private fun onVoice(m: JSONObject) {
+        val audio = runCatching { com.mamaos.core.CryptoBox.unb64(m.getString("audio")) }.getOrNull() ?: return
+        val f = java.io.File(filesDir, "voice_in_${m.optLong("ts")}.m4a").apply { writeBytes(audio) }
+        filesDir.listFiles { x -> x.name.startsWith("voice_in_") && x != f }?.sortedBy { it.lastModified() }
+            ?.dropLast(4)?.forEach { it.delete() }
+        prefs.pendingVoice = f.absolutePath
+        prefs.addEvent(JSONObject().put("t", "voice_in").put("text", "Te mandó un mensaje de voz").put("ts", m.optLong("ts")))
+        val open = Intent(this, com.mamaos.senior.VoiceMessageActivity::class.java)
+            .putExtra("path", f.absolutePath).putExtra("from", prefs.seniorName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val pi = android.app.PendingIntent.getActivity(this, 8, open,
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+        val n = NotificationCompat.Builder(this, Notifier.CH_VOICE)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle("🎙 Mensaje de voz de ${prefs.seniorName}")
+            .setContentText("Toca para escuchar y responder")
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_CALL)
+            .setFullScreenIntent(pi, true)
+            .setContentIntent(pi).setAutoCancel(true).build()
+        runCatching { androidx.core.app.NotificationManagerCompat.from(this).notify(53, n) }
+    }
+
     private fun checkOffline() {
         val seen = prefs.lastSeen
         if (seen == 0L) return
@@ -100,6 +123,7 @@ class ControlService : Service() {
                 Notifier.alert(this, 51, "$name instaló: ${m.optString("label")}",
                     if (ok) "Instalada durante el permiso que diste." else "⚠️ Se instaló SIN tu aprobación.")
             }
+            "voice" -> onVoice(m)
             "voice_ack" -> {
                 prefs.addEvent(m.put("text", "Escuchó tu mensaje de voz"))
                 Notifier.alert(this, 52, "✅ $name escuchó tu mensaje", "")

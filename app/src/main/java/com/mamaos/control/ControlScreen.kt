@@ -153,6 +153,8 @@ fun ControlScreen(prefs: Prefs, onRepair: () -> Unit) {
 
         RemoteLauncherSection(prefs) { m -> send(m, "Ajustes enviados al teléfono de $name") }
 
+        com.mamaos.senior.UpdateSection()
+
         Section("Historial") {
             if (events.isEmpty()) Text("Sin avisos todavía.")
             events.reversed().take(30).forEach { e ->
@@ -192,6 +194,13 @@ private fun VoiceSection(prefs: Prefs, name: String, onSend: (ByteArray) -> Unit
             modifier = Modifier.fillMaxWidth().height(80.dp),
             colors = ButtonDefaults.buttonColors(containerColor = if (recording) Color(0xFFD32F2F) else Color(0xFF1565C0))
         ) { Text(if (recording) "⏹  DETENER Y ENVIAR" else "🎙️  GRABAR MENSAJE", fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+        Text("$name también puede responderte con voz; te llega a pantalla completa.", fontSize = 14.sp)
+        if (prefs.pendingVoice?.let { java.io.File(it).exists() } == true) OutlinedButton(
+            onClick = {
+                ctx.startActivity(Intent(ctx, com.mamaos.senior.VoiceMessageActivity::class.java)
+                    .putExtra("path", prefs.pendingVoice).putExtra("from", name).putExtra("ring", false))
+            }, modifier = Modifier.fillMaxWidth().height(60.dp)
+        ) { Text("▶  Escuchar el último mensaje de $name", fontSize = 18.sp) }
     }
 }
 
